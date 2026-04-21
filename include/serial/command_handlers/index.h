@@ -14,6 +14,7 @@ namespace OpenShock::Serial::CommandHandlers {
   OpenShock::Serial::CommandGroup EStopHandler();
   OpenShock::Serial::CommandGroup DomainHandler();
   OpenShock::Serial::CommandGroup AuthTokenHandler();
+  OpenShock::Serial::CommandGroup AdditionalBackendsHandler();
   OpenShock::Serial::CommandGroup HostnameHandler();
   OpenShock::Serial::CommandGroup NetworksHandler();
   OpenShock::Serial::CommandGroup KeepAliveHandler();
@@ -35,6 +36,7 @@ namespace OpenShock::Serial::CommandHandlers {
       EStopHandler(),
       DomainHandler(),
       AuthTokenHandler(),
+      AdditionalBackendsHandler(),
       HostnameHandler(),
       NetworksHandler(),
       KeepAliveHandler(),

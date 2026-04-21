@@ -37,7 +37,7 @@ static std::array<Handlers::HandlerType, HANDLER_COUNT> s_serverHandlers = []() 
   return handlers;
 }();
 
-void MessageHandlers::WebSocket::HandleGatewayBinary(tcb::span<const uint8_t> data)
+void MessageHandlers::WebSocket::HandleGatewayBinary(OpenShock::GatewayClient* sender, tcb::span<const uint8_t> data)
 {
   if (data.size() < sizeof(flatbuffers::uoffset_t)) {
     OS_LOGE(TAG, "Message too small to be a valid FlatBuffer");
@@ -58,9 +58,9 @@ void MessageHandlers::WebSocket::HandleGatewayBinary(tcb::span<const uint8_t> da
   auto msg = flatbuffers::GetRoot<Schemas::GatewayToHubMessage>(data.data());
 
   if (msg->payload_type() < PayloadType::MIN || msg->payload_type() > PayloadType::MAX) {
-    Handlers::HandleInvalidMessage(msg);
+    Handlers::HandleInvalidMessage(sender, msg);
     return;
   }
 
-  s_serverHandlers[static_cast<std::size_t>(msg->payload_type())](msg);
+  s_serverHandlers[static_cast<std::size_t>(msg->payload_type())](sender, msg);
 }

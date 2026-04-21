@@ -81,6 +81,11 @@ namespace OpenShock::Config {
   bool SetBackendAuthToken(std::string token);
   bool ClearBackendAuthToken();
 
+  bool GetAdditionalBackends(std::vector<AdditionalBackend>& out);
+  bool AddAdditionalBackend(std::string domain, std::string authToken);
+  bool RemoveAdditionalBackend(std::string_view domain);
+  bool ClearAdditionalBackends();
+
   bool GetSerialInputConfigEchoEnabled(bool& out);
   bool SetSerialInputConfigEchoEnabled(bool enabled);
 

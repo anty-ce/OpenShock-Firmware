@@ -2,6 +2,7 @@
 
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
+export { AdditionalBackendConfig } from './configuration/additional-backend-config';
 export { BackendConfig } from './configuration/backend-config';
 export { CaptivePortalConfig } from './configuration/captive-portal-config';
 export { EStopConfig } from './configuration/estop-config';

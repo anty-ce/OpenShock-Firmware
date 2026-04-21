@@ -4,6 +4,9 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { AdditionalBackendConfig } from '../../../open-shock/serialization/configuration/additional-backend-config';
+
+
 export class BackendConfig {
   bb: flatbuffers.ByteBuffer|null = null;
   bb_pos = 0;
@@ -42,8 +45,22 @@ authToken(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Additional backends to connect to in parallel with the primary.
+ * Stock firmware silently ignores this field (forward-compat safe).
+ */
+additionalBackends(index: number, obj?:AdditionalBackendConfig):AdditionalBackendConfig|null {
+  const offset = this.bb!.__offset(this.bb_pos, 10);
+  return offset ? (obj || new AdditionalBackendConfig()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+additionalBackendsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 10);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startBackendConfig(builder:flatbuffers.Builder) {
-  builder.startObject(3);
+  builder.startObject(4);
 }
 
 static addDomain(builder:flatbuffers.Builder, domainOffset:flatbuffers.Offset) {
@@ -54,15 +71,32 @@ static addAuthToken(builder:flatbuffers.Builder, authTokenOffset:flatbuffers.Off
   builder.addFieldOffset(1, authTokenOffset, 0);
 }
 
+static addAdditionalBackends(builder:flatbuffers.Builder, additionalBackendsOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(3, additionalBackendsOffset, 0);
+}
+
+static createAdditionalBackendsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startAdditionalBackendsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endBackendConfig(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createBackendConfig(builder:flatbuffers.Builder, domainOffset:flatbuffers.Offset, authTokenOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createBackendConfig(builder:flatbuffers.Builder, domainOffset:flatbuffers.Offset, authTokenOffset:flatbuffers.Offset, additionalBackendsOffset:flatbuffers.Offset):flatbuffers.Offset {
   BackendConfig.startBackendConfig(builder);
   BackendConfig.addDomain(builder, domainOffset);
   BackendConfig.addAuthToken(builder, authTokenOffset);
+  BackendConfig.addAdditionalBackends(builder, additionalBackendsOffset);
   return BackendConfig.endBackendConfig(builder);
 }
 }

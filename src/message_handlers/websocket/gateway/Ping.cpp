@@ -2,7 +2,7 @@
 
 const char* const TAG = "ServerMessageHandlers";
 
-#include "GatewayConnectionManager.h"
+#include "GatewayClient.h"
 #include "Logging.h"
 #include "serialization/WSGateway.h"
 
@@ -10,7 +10,7 @@ const char* const TAG = "ServerMessageHandlers";
 
 using namespace OpenShock::MessageHandlers::Server;
 
-void _Private::HandlePing(const OpenShock::Serialization::Gateway::GatewayToHubMessage* root)
+void _Private::HandlePing(OpenShock::GatewayClient* sender, const OpenShock::Serialization::Gateway::GatewayToHubMessage* root)
 {
   auto msg = root->payload_as_Ping();
   if (msg == nullptr) {
@@ -18,5 +18,10 @@ void _Private::HandlePing(const OpenShock::Serialization::Gateway::GatewayToHubM
     return;
   }
 
-  Serialization::Gateway::SerializePongMessage(GatewayConnectionManager::SendMessageBIN);
+  if (sender == nullptr) {
+    OS_LOGE(TAG, "Cannot reply to Ping: sender is null");
+    return;
+  }
+
+  Serialization::Gateway::SerializePongMessage([sender](tcb::span<const uint8_t> data) { return sender->sendMessageBIN(data); });
 }

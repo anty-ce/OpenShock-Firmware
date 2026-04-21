@@ -16,8 +16,14 @@ namespace OpenShock::HTTP::JsonAPI {
   /// @return
   HTTP::Response<Serialization::JsonAPI::HubInfoResponse> GetHubInfo(std::string_view hubToken);
 
+  /// @brief Gets the hub info from a specific backend domain. Valid response codes: 200, 401
+  HTTP::Response<Serialization::JsonAPI::HubInfoResponse> GetHubInfo(std::string_view domain, std::string_view hubToken);
+
   /// @brief Requests a Live Control Gateway to connect to. Valid response codes: 200, 401
   /// @param hubToken
   /// @return
   HTTP::Response<Serialization::JsonAPI::AssignLcgResponse> AssignLcg(std::string_view hubToken);
+
+  /// @brief Requests a Live Control Gateway from a specific backend domain. Valid response codes: 200, 401
+  HTTP::Response<Serialization::JsonAPI::AssignLcgResponse> AssignLcg(std::string_view domain, std::string_view hubToken);
 }  // namespace OpenShock::HTTP::JsonAPI

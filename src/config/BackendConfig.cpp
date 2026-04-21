@@ -23,6 +23,7 @@ void BackendConfig::ToDefault()
 {
   domain = OPENSHOCK_API_DOMAIN;
   authToken.clear();
+  additionalBackends.clear();
 }
 
 bool BackendConfig::FromFlatbuffers(const Serialization::Configuration::BackendConfig* config)
@@ -35,6 +36,19 @@ bool BackendConfig::FromFlatbuffers(const Serialization::Configuration::BackendC
 
   Internal::Utils::FromFbsStr(domain, config->domain(), OPENSHOCK_API_DOMAIN);
   Internal::Utils::FromFbsStr(authToken, config->auth_token(), "");
+
+  additionalBackends.clear();
+  if (auto fbsList = config->additional_backends(); fbsList != nullptr) {
+    additionalBackends.reserve(fbsList->size());
+    for (const auto* entry : *fbsList) {
+      if (entry == nullptr) continue;
+      AdditionalBackend ab;
+      Internal::Utils::FromFbsStr(ab.domain, entry->domain(), "");
+      Internal::Utils::FromFbsStr(ab.authToken, entry->auth_token(), "");
+      if (ab.domain.empty() || ab.authToken.empty()) continue;
+      additionalBackends.push_back(std::move(ab));
+    }
+  }
 
   return true;
 }
@@ -50,7 +64,22 @@ flatbuffers::Offset<OpenShock::Serialization::Configuration::BackendConfig> Back
     authTokenOffset = 0;
   }
 
-  return Serialization::Configuration::CreateBackendConfig(builder, domainOffset, authTokenOffset);
+  flatbuffers::Offset<flatbuffers::Vector<flatbuffers::Offset<Serialization::Configuration::AdditionalBackendConfig>>> additionalOffset = 0;
+  if (!additionalBackends.empty()) {
+    std::vector<flatbuffers::Offset<Serialization::Configuration::AdditionalBackendConfig>> entries;
+    entries.reserve(additionalBackends.size());
+    for (const auto& ab : additionalBackends) {
+      auto d = builder.CreateString(ab.domain);
+      flatbuffers::Offset<flatbuffers::String> t = 0;
+      if (withSensitiveData) {
+        t = builder.CreateString(ab.authToken);
+      }
+      entries.push_back(Serialization::Configuration::CreateAdditionalBackendConfig(builder, d, t));
+    }
+    additionalOffset = builder.CreateVector(entries);
+  }
+
+  return Serialization::Configuration::CreateBackendConfig(builder, domainOffset, authTokenOffset, additionalOffset);
 }
 
 bool BackendConfig::FromJSON(const cJSON* json)

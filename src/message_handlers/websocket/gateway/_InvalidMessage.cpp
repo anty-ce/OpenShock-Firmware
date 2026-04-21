@@ -6,8 +6,9 @@ const char* const TAG = "ServerMessageHandlers";
 
 using namespace OpenShock::MessageHandlers::Server;
 
-void _Private::HandleInvalidMessage(const OpenShock::Serialization::Gateway::GatewayToHubMessage* root)
+void _Private::HandleInvalidMessage(OpenShock::GatewayClient* sender, const OpenShock::Serialization::Gateway::GatewayToHubMessage* root)
 {
+  (void)sender;
   if (root == nullptr) {
     OS_LOGE(TAG, "Message cannot be parsed");
     return;

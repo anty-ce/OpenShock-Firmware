@@ -10,8 +10,9 @@ const char* const TAG = "ServerMessageHandlers";
 
 using namespace OpenShock::MessageHandlers::Server;
 
-void _Private::HandleOtaUpdateRequest(const OpenShock::Serialization::Gateway::GatewayToHubMessage* root)
+void _Private::HandleOtaUpdateRequest(OpenShock::GatewayClient* sender, const OpenShock::Serialization::Gateway::GatewayToHubMessage* root)
 {
+  (void)sender;
   auto msg = root->payload_as_OtaUpdateRequest();
   if (msg == nullptr) {
     OS_LOGE(TAG, "Payload cannot be parsed as OtaUpdate");

@@ -179,7 +179,7 @@ void GatewayClient::_handleEvent(WStype_t type, uint8_t* payload, std::size_t le
       OS_LOGD(TAG, "Received fragment fin from API");
       break;
     case WStype_BIN:
-      MessageHandlers::WebSocket::HandleGatewayBinary(tcb::span<const uint8_t>(payload, length));
+      MessageHandlers::WebSocket::HandleGatewayBinary(this, tcb::span<const uint8_t>(payload, length));
       break;
     case WStype_FRAGMENT_BIN_START:
       OS_LOGE(TAG, "Received binary fragment start from API, this is not supported!");

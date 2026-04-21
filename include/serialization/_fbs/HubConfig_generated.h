@@ -36,6 +36,9 @@ struct WiFiConfigBuilder;
 struct CaptivePortalConfig;
 struct CaptivePortalConfigBuilder;
 
+struct AdditionalBackendConfig;
+struct AdditionalBackendConfigBuilder;
+
 struct BackendConfig;
 struct BackendConfigBuilder;
 
@@ -615,21 +618,25 @@ struct CaptivePortalConfig::Traits {
   static auto constexpr Create = CreateCaptivePortalConfig;
 };
 
-struct BackendConfig FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
-  typedef BackendConfigBuilder Builder;
+/// Additional backend server the hub connects to simultaneously with the
+/// primary backend. Used to allow a hub to be controlled from multiple
+/// servers (e.g. official + self-hosted). Serial-configured only; the
+/// captive portal / frontend only manages the primary backend.
+struct AdditionalBackendConfig FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef AdditionalBackendConfigBuilder Builder;
   struct Traits;
   static FLATBUFFERS_CONSTEXPR_CPP11 const char *GetFullyQualifiedName() {
-    return "OpenShock.Serialization.Configuration.BackendConfig";
+    return "OpenShock.Serialization.Configuration.AdditionalBackendConfig";
   }
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
     VT_DOMAIN = 4,
     VT_AUTH_TOKEN = 6
   };
-  /// Domain name of the backend server, e.g. "api.shocklink.net"
+  /// Domain name of the additional backend server
   const ::flatbuffers::String *domain() const {
     return GetPointer<const ::flatbuffers::String *>(VT_DOMAIN);
   }
-  /// Authentication token for the backend server
+  /// Authentication token for the additional backend server
   const ::flatbuffers::String *auth_token() const {
     return GetPointer<const ::flatbuffers::String *>(VT_AUTH_TOKEN);
   }
@@ -644,6 +651,92 @@ struct BackendConfig FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   }
 };
 
+struct AdditionalBackendConfigBuilder {
+  typedef AdditionalBackendConfig Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_domain(::flatbuffers::Offset<::flatbuffers::String> domain) {
+    fbb_.AddOffset(AdditionalBackendConfig::VT_DOMAIN, domain);
+  }
+  void add_auth_token(::flatbuffers::Offset<::flatbuffers::String> auth_token) {
+    fbb_.AddOffset(AdditionalBackendConfig::VT_AUTH_TOKEN, auth_token);
+  }
+  explicit AdditionalBackendConfigBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<AdditionalBackendConfig> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<AdditionalBackendConfig>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<AdditionalBackendConfig> CreateAdditionalBackendConfig(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> domain = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> auth_token = 0) {
+  AdditionalBackendConfigBuilder builder_(_fbb);
+  builder_.add_auth_token(auth_token);
+  builder_.add_domain(domain);
+  return builder_.Finish();
+}
+
+struct AdditionalBackendConfig::Traits {
+  using type = AdditionalBackendConfig;
+  static auto constexpr Create = CreateAdditionalBackendConfig;
+};
+
+inline ::flatbuffers::Offset<AdditionalBackendConfig> CreateAdditionalBackendConfigDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *domain = nullptr,
+    const char *auth_token = nullptr) {
+  auto domain__ = domain ? _fbb.CreateString(domain) : 0;
+  auto auth_token__ = auth_token ? _fbb.CreateString(auth_token) : 0;
+  return OpenShock::Serialization::Configuration::CreateAdditionalBackendConfig(
+      _fbb,
+      domain__,
+      auth_token__);
+}
+
+struct BackendConfig FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef BackendConfigBuilder Builder;
+  struct Traits;
+  static FLATBUFFERS_CONSTEXPR_CPP11 const char *GetFullyQualifiedName() {
+    return "OpenShock.Serialization.Configuration.BackendConfig";
+  }
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_DOMAIN = 4,
+    VT_AUTH_TOKEN = 6,
+    VT_ADDITIONAL_BACKENDS = 10
+  };
+  /// Domain name of the backend server, e.g. "api.shocklink.net"
+  const ::flatbuffers::String *domain() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DOMAIN);
+  }
+  /// Authentication token for the backend server
+  const ::flatbuffers::String *auth_token() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AUTH_TOKEN);
+  }
+  /// Additional backends to connect to in parallel with the primary.
+  /// Stock firmware silently ignores this field (forward-compat safe).
+  const ::flatbuffers::Vector<::flatbuffers::Offset<OpenShock::Serialization::Configuration::AdditionalBackendConfig>> *additional_backends() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<OpenShock::Serialization::Configuration::AdditionalBackendConfig>> *>(VT_ADDITIONAL_BACKENDS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_DOMAIN) &&
+           verifier.VerifyString(domain()) &&
+           VerifyOffset(verifier, VT_AUTH_TOKEN) &&
+           verifier.VerifyString(auth_token()) &&
+           VerifyOffset(verifier, VT_ADDITIONAL_BACKENDS) &&
+           verifier.VerifyVector(additional_backends()) &&
+           verifier.VerifyVectorOfTables(additional_backends()) &&
+           verifier.EndTable();
+  }
+};
+
 struct BackendConfigBuilder {
   typedef BackendConfig Table;
   ::flatbuffers::FlatBufferBuilder &fbb_;
@@ -653,6 +746,9 @@ struct BackendConfigBuilder {
   }
   void add_auth_token(::flatbuffers::Offset<::flatbuffers::String> auth_token) {
     fbb_.AddOffset(BackendConfig::VT_AUTH_TOKEN, auth_token);
+  }
+  void add_additional_backends(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OpenShock::Serialization::Configuration::AdditionalBackendConfig>>> additional_backends) {
+    fbb_.AddOffset(BackendConfig::VT_ADDITIONAL_BACKENDS, additional_backends);
   }
   explicit BackendConfigBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
@@ -668,8 +764,10 @@ struct BackendConfigBuilder {
 inline ::flatbuffers::Offset<BackendConfig> CreateBackendConfig(
     ::flatbuffers::FlatBufferBuilder &_fbb,
     ::flatbuffers::Offset<::flatbuffers::String> domain = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> auth_token = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> auth_token = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OpenShock::Serialization::Configuration::AdditionalBackendConfig>>> additional_backends = 0) {
   BackendConfigBuilder builder_(_fbb);
+  builder_.add_additional_backends(additional_backends);
   builder_.add_auth_token(auth_token);
   builder_.add_domain(domain);
   return builder_.Finish();
@@ -683,13 +781,16 @@ struct BackendConfig::Traits {
 inline ::flatbuffers::Offset<BackendConfig> CreateBackendConfigDirect(
     ::flatbuffers::FlatBufferBuilder &_fbb,
     const char *domain = nullptr,
-    const char *auth_token = nullptr) {
+    const char *auth_token = nullptr,
+    const std::vector<::flatbuffers::Offset<OpenShock::Serialization::Configuration::AdditionalBackendConfig>> *additional_backends = nullptr) {
   auto domain__ = domain ? _fbb.CreateString(domain) : 0;
   auto auth_token__ = auth_token ? _fbb.CreateString(auth_token) : 0;
+  auto additional_backends__ = additional_backends ? _fbb.CreateVector<::flatbuffers::Offset<OpenShock::Serialization::Configuration::AdditionalBackendConfig>>(*additional_backends) : 0;
   return OpenShock::Serialization::Configuration::CreateBackendConfig(
       _fbb,
       domain__,
-      auth_token__);
+      auth_token__,
+      additional_backends__);
 }
 
 struct SerialInputConfig FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {

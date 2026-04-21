@@ -4,14 +4,21 @@
 
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace OpenShock::Config {
+  struct AdditionalBackend {
+    std::string domain;
+    std::string authToken;
+  };
+
   struct BackendConfig : public ConfigBase<Serialization::Configuration::BackendConfig> {
     BackendConfig();
     BackendConfig(std::string_view domain, std::string_view authToken);
 
     std::string domain;
     std::string authToken;
+    std::vector<AdditionalBackend> additionalBackends;
 
     void ToDefault() override;
 

@@ -4,7 +4,11 @@
 
 #include <cstdint>
 
-#define HANDLER_SIG(NAME) void NAME(const OpenShock::Serialization::Gateway::GatewayToHubMessage* msg)
+namespace OpenShock {
+  class GatewayClient;
+}
+
+#define HANDLER_SIG(NAME) void NAME(OpenShock::GatewayClient* sender, const OpenShock::Serialization::Gateway::GatewayToHubMessage* msg)
 #define HANDLER_FN(NAME)  HANDLER_SIG(Handle##NAME)
 
 namespace OpenShock::MessageHandlers::Server::_Private {

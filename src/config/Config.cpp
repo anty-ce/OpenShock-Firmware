@@ -653,6 +653,64 @@ bool Config::ClearBackendAuthToken()
   return trySaveConfig();
 }
 
+bool Config::GetAdditionalBackends(std::vector<Config::AdditionalBackend>& out)
+{
+  CONFIG_LOCK_READ(false);
+
+  out = _configData.backend.additionalBackends;
+
+  return true;
+}
+
+bool Config::AddAdditionalBackend(std::string domain, std::string authToken)
+{
+  if (domain.empty() || authToken.empty()) {
+    OS_LOGE(TAG, "Additional backend domain and auth token must not be empty");
+    return false;
+  }
+
+  CONFIG_LOCK_WRITE(false);
+
+  if (_configData.backend.domain == domain) {
+    OS_LOGE(TAG, "Additional backend domain must differ from the primary backend domain");
+    return false;
+  }
+
+  auto& list = _configData.backend.additionalBackends;
+  for (auto& existing : list) {
+    if (existing.domain == domain) {
+      existing.authToken = std::move(authToken);
+      return trySaveConfig();
+    }
+  }
+
+  list.push_back({std::move(domain), std::move(authToken)});
+  return trySaveConfig();
+}
+
+bool Config::RemoveAdditionalBackend(std::string_view domain)
+{
+  CONFIG_LOCK_WRITE(false);
+
+  auto& list = _configData.backend.additionalBackends;
+  for (auto it = list.begin(); it != list.end(); ++it) {
+    if (it->domain == domain) {
+      list.erase(it);
+      return trySaveConfig();
+    }
+  }
+
+  return false;
+}
+
+bool Config::ClearAdditionalBackends()
+{
+  CONFIG_LOCK_WRITE(false);
+
+  _configData.backend.additionalBackends.clear();
+  return trySaveConfig();
+}
+
 bool Config::GetSerialInputConfigEchoEnabled(bool& out)
 {
   CONFIG_LOCK_READ(false);

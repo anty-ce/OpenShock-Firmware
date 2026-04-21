@@ -14,8 +14,9 @@ using namespace OpenShock::MessageHandlers::Server;
 
 using TriggerType = OpenShock::Serialization::Gateway::TriggerType;
 
-void _Private::HandleTrigger(const OpenShock::Serialization::Gateway::GatewayToHubMessage* root)
+void _Private::HandleTrigger(OpenShock::GatewayClient* sender, const OpenShock::Serialization::Gateway::GatewayToHubMessage* root)
 {
+  (void)sender;
   auto msg = root->payload_as_Trigger();
   if (msg == nullptr) {
     OS_LOGE(TAG, "Payload cannot be parsed as Trigger");
